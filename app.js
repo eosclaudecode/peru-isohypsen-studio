@@ -2166,8 +2166,56 @@ ${accentPaths.join("\n")}
     scheduleRenderOnly();
   }
 
+  let copyStyleTimer = null;
+
+  function updateCopyStyleButtonLabel() {
+    const btn = document.getElementById("btn-copy-style");
+    if (!btn) return;
+    const targetLabel = state.activeSlot === "front" ? "Hinten" : "Vorne";
+    btn.textContent = `Stil auf „${targetLabel}“ übernehmen`;
+    btn.classList.remove("copied");
+  }
+
+  function copyActiveStyleToOtherSlot() {
+    const srcName = state.activeSlot;
+    const dstName = srcName === "front" ? "back" : "front";
+    const src = state.texts[srcName];
+    const dst = state.texts[dstName];
+
+    // Copy all style, typography & 3D-intersection settings; keep target's text, enabled & position!
+    const styleKeys = [
+      "zPct",
+      "blendMode",
+      "showOutline",
+      "padMm",
+      "sharpText",
+      "overlayStyle",
+      "overlayOpacity",
+      "blendPct",
+      "slopeMm",
+      "sizeMm",
+      "trackMm",
+      "font",
+      "weight",
+    ];
+    for (const k of styleKeys) {
+      dst[k] = src[k];
+    }
+
+    scheduleFieldRecompute();
+
+    const btn = document.getElementById("btn-copy-style");
+    const targetLabel = dstName === "front" ? "Vorne" : "Hinten";
+    btn.textContent = `Auf „${targetLabel}“ übernommen ✓`;
+    btn.classList.add("copied");
+    clearTimeout(copyStyleTimer);
+    copyStyleTimer = setTimeout(updateCopyStyleButtonLabel, 2000);
+  }
+
   function syncSlotControlsToUI() {
     const s = state.texts[state.activeSlot];
+    clearTimeout(copyStyleTimer);
+    updateCopyStyleButtonLabel();
     document.getElementById("chk-text-enabled").checked = s.enabled;
     document.getElementById("inp-text").value = s.text;
     document.getElementById("sl-text-z").value = s.zPct;
@@ -2308,6 +2356,7 @@ ${accentPaths.join("\n")}
       syncSlotControlsToUI();
       scheduleFieldRecompute();
     });
+    document.getElementById("btn-copy-style").addEventListener("click", copyActiveStyleToOtherSlot);
     document.getElementById("sl-text-z").addEventListener("input", (e) => {
       cur().zPct = parseFloat(e.target.value);
       updateHUD();

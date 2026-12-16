@@ -294,6 +294,30 @@ html, body {
   background: var(--ui-bg);
 }
 
+.copy-style-btn {
+  width: 100%;
+  border: 1px solid var(--ui-border);
+  background: #ffffff;
+  color: var(--ui-text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copy-style-btn:hover {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+
+.copy-style-btn.copied {
+  background: #2c623d;
+  border-color: #2c623d;
+  color: #ffffff;
+}
+
 .canvas-wrap {
   flex: 1;
   position: relative;
